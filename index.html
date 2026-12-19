@@ -125,6 +125,12 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 .msg{display:none;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px}
 .msg.on{display:block}
 </style>
+<style>
+.warn{display:none;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--cut);font-size:14px}
+.warn.on{display:block}
+.opt.off{opacity:.55}
+.cap{max-height:320px;overflow-y:auto}
+</style>
 </head>
 <body>
 <div class="app">
@@ -133,27 +139,27 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
       <div class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
       <h1>Auto Video Editor</h1>
     </div>
-    <span class="badge">Tahap 1 · Tampilan</span>
+    <span class="badge">Tahap 3 · AI subtitle</span>
   </header>
 
   <main id="main">
     <!-- 1. UNGGAH -->
     <section class="screen on" id="s1" aria-label="Unggah video">
-      <div class="lead"><h2>Unggah video mentahan</h2><p>AI akan membuat subtitle, membuang jeda kosong, dan merapikan videonya.</p></div>
+      <div class="lead"><h2>Unggah video mentahan</h2><p>AI membuat subtitle Bahasa Indonesia dan membuang jeda kosong.</p></div>
+      <div class="warn" id="w1" role="alert"></div>
       <label class="pick" for="file" id="pick">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
         <strong>Pilih video dari iPhone</strong>
-        <span>MP4 atau MOV dari Rol Kamera</span>
+        <span>MP4 atau MOV, maksimal sekitar 6 menit</span>
         <input id="file" type="file" accept="video/*">
       </label>
       <div class="card file" id="fileinfo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><div><b id="fname"></b><small id="fsize"></small></div></div>
       <div class="card opts">
         <div class="opt"><div>Subtitle Bahasa Indonesia<small>Teks otomatis dari suara</small></div><span class="sw"><input type="checkbox" id="o1" checked aria-label="Subtitle Bahasa Indonesia"><i></i></span></div>
-        <div class="opt"><div>Hapus jeda kosong<small>Diam lebih dari beberapa detik</small></div><span class="sw"><input type="checkbox" id="o2" checked aria-label="Hapus jeda kosong"><i></i></span></div>
-        <div class="opt"><div>Potong bagian tak perlu<small>Ulangan, "eee", salah ucap</small></div><span class="sw"><input type="checkbox" id="o3" checked aria-label="Potong bagian tak perlu"><i></i></span></div>
+        <div class="opt"><div>Hapus jeda kosong<small>Diam lebih lama dari batas di layar Edit</small></div><span class="sw"><input type="checkbox" id="o2" checked aria-label="Hapus jeda kosong"><i></i></span></div>
+        <div class="opt off"><div>Potong bagian tak perlu<small>Segera hadir</small></div><span class="sw"><input type="checkbox" id="o3" disabled aria-label="Potong bagian tak perlu, segera hadir"><i></i></span></div>
       </div>
       <button class="btn" id="go">Mulai proses AI</button>
-      <p class="note">Tahap ini masih tampilan saja. Prosesnya berjalan sebagai contoh, belum memakai AI sungguhan.</p>
     </section>
 
     <!-- 2. PROSES -->
@@ -163,27 +169,28 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
         <li><span class="dot"></span>Mengambil audio dari video</li>
         <li><span class="dot"></span>Mengubah suara jadi teks</li>
         <li><span class="dot"></span>Mencari jeda kosong</li>
-        <li><span class="dot"></span>Memotong bagian tak perlu</li>
         <li><span class="dot"></span>Menyusun subtitle karaoke</li>
       </ul></div>
       <div class="bar" role="progressbar" aria-label="Kemajuan" aria-valuemin="0" aria-valuemax="100" id="pbar"><div id="pfill"></div></div>
+      <div class="warn" id="perr" role="alert"></div>
       <button class="btn" id="toEdit" disabled>Lihat hasil di editor</button>
+      <button class="btn ghost" id="back1" style="display:none">Kembali dan coba lagi</button>
     </section>
 
     <!-- 3. EDIT -->
     <section class="screen" id="s3" aria-label="Editor dan pratinjau">
       <div class="stage-wrap">
         <div class="stage" id="stage">
-          <video id="vid" playsinline muted loop></video>
-          <div class="ph">Contoh pratinjau<br>Pilih video di langkah 1 untuk melihat videomu di sini</div>
+          <video id="vid" playsinline></video>
+          <div class="ph">Belum ada video</div>
           <div class="sub" id="sub" data-s="pop" aria-live="off"></div>
           <button class="play" id="play" aria-label="Putar atau jeda"><span><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></button>
         </div>
-        <div class="tag">Subtitle dan jeda di bawah ini adalah contoh</div>
+        <div class="tag">Pratinjau melewati jeda yang dibuang</div>
       </div>
       <div>
-        <div class="time"><span id="tcur">0:00.0</span><span id="ttot">0:12.0</span></div>
-        <div class="tl" id="tl" role="slider" aria-label="Posisi video" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0" tabindex="0"></div>
+        <div class="time"><span id="tcur">0:00.0</span><span id="ttot">0:00.0</span></div>
+        <div class="tl" id="tl" role="slider" aria-label="Posisi video" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0" tabindex="0"></div>
         <div class="legend" style="margin-top:8px"><span><i style="background:var(--accent)"></i>Dipakai</span><span><i style="background:repeating-linear-gradient(135deg,var(--cut) 0 3px,transparent 3px 6px)"></i>Dibuang</span></div>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:14px">
@@ -193,8 +200,8 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
           <button aria-pressed="false" data-s="pill">Kotak merah</button>
           <button aria-pressed="false" data-s="out">Garis putih</button>
         </div>
-        <label class="row" for="th"><span class="rh"><span>Hapus jeda lebih dari</span><span class="v" id="thv">0,3 dtk</span></span>
-          <input type="range" id="th" min="0.1" max="0.7" step="0.1" value="0.3"></label>
+        <label class="row" for="th"><span class="rh"><span>Hapus jeda lebih dari</span><span class="v" id="thv">0,5 dtk</span></span>
+          <input type="range" id="th" min="0.3" max="1.5" step="0.1" value="0.5"></label>
       </div>
       <div class="card" style="display:flex;flex-direction:column;gap:10px">
         <h3 style="font-size:17px">Teks subtitle</h3>
@@ -207,7 +214,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
     <section class="screen" id="s4" aria-label="Ekspor MP4">
       <div class="lead"><h2>Ekspor video</h2><p>Hasil akhir disimpan sebagai MP4.</p></div>
       <div class="stats">
-        <div class="stat"><b id="eOrig">12,0 dtk</b><span>Durasi awal</span></div>
+        <div class="stat"><b id="eOrig">0 dtk</b><span>Durasi awal</span></div>
         <div class="stat"><b id="eNew">0 dtk</b><span>Durasi akhir</span></div>
         <div class="stat"><b id="eGaps">0</b><span>Jeda dibuang</span></div>
         <div class="stat"><b id="eSave">0 dtk</b><span>Waktu dihemat</span></div>
@@ -220,7 +227,6 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
         </div>
       </div>
       <button class="btn" id="exp">Ekspor MP4</button>
-      <div class="bar" id="ebar" style="display:none"><div id="efill"></div></div>
       <div class="msg" id="emsg"></div>
       <button class="btn ghost" id="again">Edit video lain</button>
     </section>
@@ -236,114 +242,198 @@ input[type=range]{width:100%;accent-color:var(--accent);height:32px}
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const TOTAL=12;
-const LINES=[
-  {t0:.2,t1:3.0,text:"Halo semuanya, selamat datang di channel saya"},
-  {t0:3.4,t1:6.4,text:"Hari ini kita bahas cara edit video otomatis"},
-  {t0:7.0,t1:9.8,text:"Cukup upload, AI yang kerjakan sisanya"},
-  {t0:10.2,t1:11.8,text:"Gampang banget, kan?"}
-];
-let th=.3, segs=[], hasVideo=false, playing=false, clock=0, last=0, curLine=-1, objUrl=null;
-const fmt=t=>{const m=Math.floor(t/60), s=(t%60).toFixed(1).padStart(4,"0"); return m+":"+s};
+const PAD=.1, CHUNK=90, MAXMIN=6;
+const st={file:null,url:null,dur:0,ready:false,busy:false,words:[],lines:[],rm:[],th:.5,cutOn:true,subOn:true};
+const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=(t%60).toFixed(1).padStart(4,"0");return m+":"+s};
 const dec=n=>n.toFixed(1).replace(".",",");
+const vid=$("#vid");
 
-function words(l){
-  const ws=l.text.split(/\s+/).filter(Boolean), w=ws.map(x=>x.length+2), sum=w.reduce((a,b)=>a+b,0);
-  let t=l.t0; return ws.map((x,i)=>{const d=(l.t1-l.t0)*w[i]/sum, o={x,a:t,b:t+d}; t+=d; return o});
-}
-LINES.forEach(l=>l.w=words(l));
-
-function build(){
-  segs=[]; let p=0;
-  LINES.forEach(l=>{ if(l.t0>p) segs.push({a:p,b:l.t0,rm:(l.t0-p)>th+1e-9}); segs.push({a:l.t0,b:l.t1,rm:false}); p=l.t1; });
-  if(TOTAL>p) segs.push({a:p,b:TOTAL,rm:(TOTAL-p)>th+1e-9});
-  $("#tl").innerHTML=segs.map(s=>`<div class="seg ${s.rm?"rm":"keep"}" style="width:${(s.b-s.a)/TOTAL*100}%"></div>`).join("")+'<div class="ph2" id="ph2"></div>';
-  const rm=segs.filter(s=>s.rm), saved=rm.reduce((a,s)=>a+s.b-s.a,0);
-  $("#thv").textContent=dec(th).replace(",",",")+" dtk";
-  $("#eNew").textContent=dec(TOTAL-saved)+" dtk"; $("#eGaps").textContent=rm.length;
-  $("#eSave").textContent=dec(saved)+" dtk"; $("#eOrig").textContent=dec(TOTAL)+" dtk";
-  $("#ttot").textContent=fmt(TOTAL);
-}
-function cap(){
-  $("#cap").innerHTML=LINES.map((l,i)=>`<div class="l"><time>${fmt(l.t0)}</time><input type="text" id="c${i}" data-i="${i}" value="${l.text.replace(/"/g,"&quot;")}" aria-label="Subtitle ${i+1}"></div>`).join("");
-  $$("#cap input").forEach(inp=>inp.addEventListener("input",()=>{const l=LINES[+inp.dataset.i]; l.text=inp.value; l.w=words(l); curLine=-1;}));
-}
-function getClock(){return hasVideo? ($("#vid").currentTime%TOTAL) : clock}
-function setClock(t){ t=Math.max(0,Math.min(TOTAL-.01,t)); if(hasVideo){const v=$("#vid"); v.currentTime=Math.floor(v.currentTime/TOTAL)*TOTAL+t;} else clock=t; }
-function frame(ts){
-  const dt=Math.min(.1,(ts-last)/1000); last=ts;
-  if(playing){
-    if(!hasVideo){clock+=dt; if(clock>=TOTAL) clock=0;}
-    const c=getClock(), s=segs.find(s=>s.rm&&c>=s.a&&c<s.b); if(s) setClock(s.b);
-  }
-  const c=getClock();
-  const i=LINES.findIndex(l=>c>=l.t0&&c<l.t1);
-  const sub=$("#sub");
-  if(i!==curLine){curLine=i; sub.innerHTML=i<0?"":LINES[i].w.map(w=>`<span class="w">${w.x}</span>`).join(" ");}
-  if(i>=0){ [...sub.children].forEach((el,k)=>{const w=LINES[i].w[k]; el.classList.toggle("on",c>=w.a&&c<w.b); el.classList.toggle("done",c>=w.b);}); }
-  $("#tcur").textContent=fmt(c); const ph=$("#ph2"); if(ph) ph.style.left=(c/TOTAL*100)+"%";
-  $("#tl").setAttribute("aria-valuenow",c.toFixed(1));
-  requestAnimationFrame(frame);
-}
-function setPlay(p){
-  playing=p; $("#stage").classList.toggle("playing",p);
-  if(hasVideo){const v=$("#vid"); p?v.play().catch(()=>{playing=false;$("#stage").classList.remove("playing")}):v.pause();}
-}
-$("#play").onclick=()=>setPlay(!playing);
-function seek(e){const r=$("#tl").getBoundingClientRect(); setClock((e.clientX-r.left)/r.width*TOTAL);}
-let drag=false;
-$("#tl").addEventListener("pointerdown",e=>{drag=true;$("#tl").setPointerCapture(e.pointerId);seek(e)});
-$("#tl").addEventListener("pointermove",e=>{if(drag)seek(e)});
-$("#tl").addEventListener("pointerup",()=>drag=false);
-$("#tl").addEventListener("keydown",e=>{if(e.key==="ArrowRight")setClock(getClock()+.5); if(e.key==="ArrowLeft")setClock(getClock()-.5);});
-$("#th").addEventListener("input",e=>{th=+e.target.value; build();});
-$$("#styles button").forEach(b=>b.onclick=()=>{$$("#styles button").forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#sub").dataset.s=b.dataset.s;});
-$$("#res button").forEach(b=>b.onclick=()=>$$("#res button").forEach(x=>x.setAttribute("aria-pressed",x===b)));
-
-/* Navigasi */
+/* ---------- Navigasi ---------- */
+function warn(id,msg){const el=$(id);el.textContent=msg||"";el.classList.toggle("on",!!msg)}
 function show(n){
+  if(n>=3&&!st.ready){n=1;warn("#w1","Unggah dan proses video dulu sebelum membuka layar ini.")}
   $$(".screen").forEach((s,i)=>s.classList.toggle("on",i+1===n));
-  $$(".nav button").forEach((b,i)=>{ if(i+1===n) b.setAttribute("aria-current","step"); else b.removeAttribute("aria-current"); });
-  if(n!==3) setPlay(false);
+  $$(".nav button").forEach((b,i)=>{if(i+1===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+  if(n!==3)vid.pause();
   $("#main").scrollTop=0;
 }
 $$(".nav button").forEach(b=>b.onclick=()=>show(+b.dataset.go));
 
-/* Unggah */
+/* ---------- Pilih video ---------- */
 $("#file").addEventListener("change",e=>{
-  const f=e.target.files[0]; if(!f) return;
-  if(objUrl) URL.revokeObjectURL(objUrl);
-  objUrl=URL.createObjectURL(f);
-  const v=$("#vid"); v.src=objUrl; hasVideo=true; $("#stage").classList.add("has");
+  const f=e.target.files[0]; if(!f)return;
+  warn("#w1","");
+  if(st.url)URL.revokeObjectURL(st.url);
+  st.file=f; st.ready=false; st.url=URL.createObjectURL(f);
+  vid.src=st.url; $("#stage").classList.add("has");
   $("#fname").textContent=f.name; $("#fsize").textContent=(f.size/1048576).toFixed(1).replace(".",",")+" MB";
   $("#fileinfo").classList.add("on");
 });
+vid.addEventListener("loadedmetadata",()=>{
+  st.dur=vid.duration;
+  if(st.dur>MAXMIN*60){
+    warn("#w1","Video ini "+Math.round(st.dur/60)+" menit. Untuk saat ini pilih video maksimal "+MAXMIN+" menit.");
+    st.file=null;$("#fileinfo").classList.remove("on");
+  }
+});
+$("#o1").addEventListener("change",e=>{st.subOn=e.target.checked;$("#sub").style.display=st.subOn?"":"none"});
+$("#o2").addEventListener("change",e=>{st.cutOn=e.target.checked;if(st.ready)rebuild()});
 
-/* Proses (simulasi) */
-let timer=null;
-function runProcess(){
-  const li=$$("#steps li"); li.forEach(x=>x.className=""); $("#pfill").style.width="0"; $("#toEdit").disabled=true;
-  let i=0; clearInterval(timer);
-  const step=()=>{
-    if(i>0) li[i-1].className="done";
-    if(i<li.length){ li[i].className="run"; const pct=Math.round(i/li.length*100); $("#pfill").style.width=pct+"%"; $("#pbar").setAttribute("aria-valuenow",pct); i++; }
-    else { clearInterval(timer); $("#pfill").style.width="100%"; $("#pbar").setAttribute("aria-valuenow",100); $("#toEdit").disabled=false; }
-  };
-  step(); timer=setInterval(step,900);
+/* ---------- Audio: ambil, ubah ke 16 kHz mono, bungkus WAV ---------- */
+async function extractAudio(file){
+  const buf=await file.arrayBuffer();
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ac=new AC();
+  let dec;
+  try{dec=await ac.decodeAudioData(buf)}catch(e){throw new Error("Audio video ini tidak bisa dibaca. Coba video lain.")}
+  ac.close&&ac.close();
+  const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(dec.duration*16000)),16000);
+  const src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();
+  const r=await off.startRendering();
+  return r.getChannelData(0);
 }
-$("#go").onclick=()=>{show(2); runProcess();};
+function wav(f){
+  const n=f.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  const s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  s(0,"RIFF");v.setUint32(4,36+n*2,true);s(8,"WAVE");s(12,"fmt ");v.setUint32(16,16,true);
+  v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,f[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+  return new Blob([b],{type:"audio/wav"});
+}
+async function transcribe(blob){
+  let res;
+  try{res=await fetch("/api/transcribe",{method:"POST",headers:{"Content-Type":"audio/wav"},body:blob})}
+  catch(e){throw new Error("Tidak bisa terhubung ke server. Cek internetmu.")}
+  let j={};try{j=await res.json()}catch(e){}
+  if(!res.ok)throw new Error(j.error||("Server error "+res.status));
+  return j.words||[];
+}
+
+/* ---------- Jeda dan subtitle ---------- */
+function computeRemoved(){
+  const w=st.words,r=[];
+  if(st.cutOn&&w.length){
+    if(w[0].a>st.th)r.push([0,w[0].a-PAD]);
+    for(let i=1;i<w.length;i++){const g=w[i].a-w[i-1].b;if(g>st.th)r.push([w[i-1].b+PAD,w[i].a-PAD])}
+    const last=w[w.length-1];
+    if(st.dur-last.b>st.th)r.push([last.b+PAD,st.dur]);
+  }
+  st.rm=r.filter(x=>x[1]-x[0]>.05);
+}
+function spread(l){
+  const ws=l.text.split(/\s+/).filter(Boolean),wt=ws.map(x=>x.length+2),sum=wt.reduce((a,b)=>a+b,0)||1;
+  let t=l.t0;return ws.map((x,i)=>{const d=(l.t1-l.t0)*wt[i]/sum,o={x,a:t,b:t+d};t+=d;return o});
+}
+function buildLines(){
+  const L=[];let cur=null;
+  st.words.forEach((w,i)=>{
+    const p=st.words[i-1];
+    const brk=!cur||cur.w.length>=6||(w.b-cur.t0>3)||(w.a-p.b>.6)||/[.?!]$/.test(p.x);
+    if(brk){cur={t0:w.a,t1:w.b,w:[]};L.push(cur)}
+    cur.w.push({x:w.x,a:w.a,b:w.b});cur.t1=w.b;
+  });
+  L.forEach(l=>l.text=l.w.map(x=>x.x).join(" "));
+  st.lines=L;
+}
+function renderCaps(){
+  const box=$("#cap");box.innerHTML="";
+  st.lines.forEach((l,i)=>{
+    const row=document.createElement("div");row.className="l";
+    const t=document.createElement("time");t.textContent=fmt(l.t0);
+    const inp=document.createElement("input");inp.type="text";inp.value=l.text;inp.setAttribute("aria-label","Subtitle "+(i+1));
+    inp.addEventListener("input",()=>{l.text=inp.value;l.w=spread(l);curLine=-1});
+    row.append(t,inp);box.append(row);
+  });
+}
+function rebuild(){
+  computeRemoved();
+  const segs=[];let p=0;
+  st.rm.forEach(([a,b])=>{if(a>p)segs.push({a:p,b:a,rm:false});segs.push({a,b,rm:true});p=b});
+  if(st.dur>p)segs.push({a:p,b:st.dur,rm:false});
+  $("#tl").innerHTML=segs.map(s=>`<div class="seg ${s.rm?"rm":"keep"}" style="width:${(s.b-s.a)/st.dur*100}%"></div>`).join("")+'<div class="ph2" id="ph2"></div>';
+  const saved=st.rm.reduce((a,x)=>a+x[1]-x[0],0);
+  $("#thv").textContent=dec(st.th)+" dtk";
+  $("#ttot").textContent=fmt(st.dur);$("#tl").setAttribute("aria-valuemax",st.dur.toFixed(1));
+  $("#eOrig").textContent=dec(st.dur)+" dtk";$("#eNew").textContent=dec(st.dur-saved)+" dtk";
+  $("#eGaps").textContent=st.rm.length;$("#eSave").textContent=dec(saved)+" dtk";
+}
+
+/* ---------- Proses ---------- */
+function setStep(i,c){$$("#steps li")[i].className=c}
+function prog(p){$("#pfill").style.width=p+"%";$("#pbar").setAttribute("aria-valuenow",Math.round(p))}
+async function run(){
+  st.busy=true;st.ready=false;
+  $$("#steps li").forEach(x=>x.className="");prog(0);
+  warn("#perr","");$("#toEdit").disabled=true;$("#back1").style.display="none";
+  try{
+    setStep(0,"run");
+    const samples=await extractAudio(st.file);
+    setStep(0,"done");prog(10);
+    setStep(1,"run");
+    const size=CHUNK*16000,n=Math.ceil(samples.length/size),all=[];
+    for(let i=0;i<n;i++){
+      const part=samples.subarray(i*size,Math.min((i+1)*size,samples.length));
+      if(part.length<16000)continue;
+      const ws=await transcribe(wav(part));
+      ws.forEach(w=>{const a=w.start+i*CHUNK,b=Math.max(w.end+i*CHUNK,a+.05);all.push({x:String(w.word).trim(),a,b})});
+      prog(10+((i+1)/n)*75);
+    }
+    const words=all.filter(w=>w.x);
+    if(!words.length)throw new Error("Tidak ada suara yang terdeteksi di video ini.");
+    st.words=words;
+    setStep(1,"done");setStep(2,"run");
+    computeRemoved();setStep(2,"done");prog(92);
+    setStep(3,"run");buildLines();renderCaps();rebuild();setStep(3,"done");prog(100);
+    st.ready=true;$("#toEdit").disabled=false;
+  }catch(e){
+    const li=$$("#steps li").find(x=>x.className==="run");if(li)li.className="";
+    warn("#perr",e.message||"Terjadi kesalahan.");$("#back1").style.display="block";
+  }finally{st.busy=false}
+}
+$("#go").onclick=()=>{
+  if(st.busy)return;
+  if(!st.file){warn("#w1","Pilih video dulu.");return}
+  warn("#w1","");show(2);run();
+};
 $("#toEdit").onclick=()=>show(3);
 $("#toExp").onclick=()=>show(4);
-$("#again").onclick=()=>{show(1); $("#emsg").classList.remove("on"); $("#ebar").style.display="none";};
+$("#back1").onclick=()=>show(1);
+$("#again").onclick=()=>{$("#emsg").classList.remove("on");show(1)};
 
-/* Ekspor (simulasi) */
-$("#exp").onclick=()=>{
-  const b=$("#exp"); b.disabled=true; $("#emsg").classList.remove("on"); $("#ebar").style.display="block"; $("#efill").style.width="0";
-  let p=0; const t=setInterval(()=>{ p+=8; $("#efill").style.width=Math.min(p,100)+"%";
-    if(p>=100){ clearInterval(t); b.disabled=false; const m=$("#emsg"); m.textContent="Ini masih simulasi. Di tahap berikutnya tombol ini akan benar-benar membuat file MP4."; m.classList.add("on"); } },180);
-};
+/* ---------- Pratinjau ---------- */
+let curLine=-1;
+$("#play").onclick=()=>{if(vid.paused)vid.play().catch(()=>{});else vid.pause()};
+vid.addEventListener("play",()=>$("#stage").classList.add("playing"));
+vid.addEventListener("pause",()=>$("#stage").classList.remove("playing"));
+function seek(e){const r=$("#tl").getBoundingClientRect();vid.currentTime=Math.max(0,Math.min(st.dur-.05,(e.clientX-r.left)/r.width*st.dur))}
+let drag=false;
+$("#tl").addEventListener("pointerdown",e=>{if(!st.ready)return;drag=true;$("#tl").setPointerCapture(e.pointerId);seek(e)});
+$("#tl").addEventListener("pointermove",e=>{if(drag)seek(e)});
+$("#tl").addEventListener("pointerup",()=>drag=false);
+$("#tl").addEventListener("keydown",e=>{if(!st.ready)return;if(e.key==="ArrowRight")vid.currentTime+=.5;if(e.key==="ArrowLeft")vid.currentTime-=.5});
+$("#th").addEventListener("input",e=>{st.th=+e.target.value;if(st.ready)rebuild()});
+$$("#styles button").forEach(b=>b.onclick=()=>{$$("#styles button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#sub").dataset.s=b.dataset.s});
+$$("#res button").forEach(b=>b.onclick=()=>$$("#res button").forEach(x=>x.setAttribute("aria-pressed",x===b)));
+$("#exp").onclick=()=>{const m=$("#emsg");m.textContent="Tombol ini belum membuat file. Ekspor MP4 kita buat di tahap berikutnya.";m.classList.add("on")};
 
-build(); cap(); requestAnimationFrame(t=>{last=t;frame(t)});
+function frame(){
+  if(st.ready){
+    const c=vid.currentTime;
+    if(!vid.paused){
+      const r=st.rm.find(x=>c>=x[0]&&c<x[1]);
+      if(r){if(r[1]>=st.dur-.1)vid.pause();else vid.currentTime=r[1]}
+    }
+    const i=st.lines.findIndex(l=>c>=l.t0-.05&&c<l.t1+.3),sub=$("#sub");
+    if(i!==curLine){curLine=i;sub.innerHTML=i<0?"":st.lines[i].w.map(w=>`<span class="w">${w.x.replace(/</g,"&lt;")}</span>`).join(" ")}
+    if(i>=0)[...sub.children].forEach((el,k)=>{const w=st.lines[i].w[k];if(!w)return;el.classList.toggle("on",c>=w.a&&c<w.b);el.classList.toggle("done",c>=w.b)});
+    $("#tcur").textContent=fmt(c);
+    const ph=$("#ph2");if(ph)ph.style.left=(c/st.dur*100)+"%";
+    $("#tl").setAttribute("aria-valuenow",c.toFixed(1));
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
